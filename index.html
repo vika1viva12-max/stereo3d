@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стереометрия 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый и спокойный, для школьника, который боится стереометрии
+IDEA: кубик в руках у репетитора, который можно вертеть
+PICTURE: большой холст с фигурой, её крутят пальцем
+COLOUR and TYPE: персик, тёмно-коричневый, оранжевый акцент; Comfortaa + Inter
+LAYOUT: вкладки модулей, чипы сцен, холст, кнопки, объяснение */
+:root{color-scheme:light dark;--bg:light-dark(#F7E6D6,#1d1611);--card:light-dark(#FFFDFB,#2a201a);--ink:light-dark(#3b2618,#f3e6da);--soft:light-dark(#86664e,#c9ab92);--acc:light-dark(#E8B37A,#c98f52);--tag:light-dark(#C08A5A,#d8a676);--line:light-dark(#ecd9c6,#4a3a2f);--hot:light-dark(#d23f3a,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 28px}
+.tag{font-weight:700;color:var(--tag);font-size:14px}
+h1{font:700 clamp(28px,5vw,44px)/1.1 Comfortaa,sans-serif;margin:8px 0 4px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 14px}
+.tabs,.chips,.ctl{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs button{font:700 16px Comfortaa,sans-serif}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chips{margin:12px 0}
+.intro{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:12px;border-left:5px solid var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{background:var(--card);border-radius:20px;overflow:hidden}
+.fig{position:relative;height:min(62vh,520px);min-height:340px;touch-action:none;cursor:grab}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+.ctl{padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-weight:600;flex:1 1 220px}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+.txt{background:var(--card);border-radius:20px;padding:16px 18px}
+.txt h2{font:700 22px/1.2 Comfortaa,sans-serif;margin:0 0 10px}
+.ax{border:2px solid var(--acc);border-radius:14px;padding:10px 14px;font-weight:600;margin:0 0 12px}
+.txt p{margin:0 0 10px}
+.foot{margin-top:22px;color:var(--tag);font-size:14px;line-height:1.5}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.fig{height:56vh}}
+</style></head><body>
+<div class="wrap">
+<div class="tag">@victorya_rep_ege</div>
+<h1>Стереометрия 3D</h1>
+<p class="sub">Выбери фигуру и покрути её пальцем или мышкой.</p>
+<div class="tabs" id="tabs"></div>
+<div class="intro" id="intro"></div>
+<div class="chips" id="chips"></div>
+<div class="grid">
+<div class="stage"><div class="fig" id="fig"><canvas id="cv"></canvas><div class="hint">Тяни, чтобы повернуть · колёсико или ± для размера</div></div>
+<div class="ctl" id="ctl"></div></div>
+<div class="txt" id="txt"></div>
+</div>
+<div class="foot">Telegram <b>@victorya_rep_ege</b><br>Репетитор по математике Виктория Дмитриевна</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig');
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t)),avg=ps=>mul(ps.reduce(add,[0,0,0]),1/ps.length);
+const rotX=(p,cy,cz,f)=>{const y=p[1]-cy,z=p[2]-cz,c=Math.cos(f),s=Math.sin(f);return[p[0],cy+y*c-z*s,cz+y*s+z*c]};
+const rotY=(p,cx,cz,f)=>{const x=p[0]-cx,z=p[2]-cz,c=Math.cos(f),s=Math.sin(f);return[cx+x*c+z*s,p[1],cz-x*s+z*c]};
+const lab=n=>n.replace(/1$/,'₁');
+const BL='rgba(47,111,214,.20)',OR='rgba(232,150,60,.28)',GR='rgba(46,155,95,.22)',FACE='rgba(232,179,122,.10)';
+let yaw=-0.55,pitch=0.38,zoom=1,cur=null,st={};
+
+function solid(P,F){
+  const names=[...new Set(F.flat())],cen=avg(names.map(n=>P[n]));
+  const fp=F.map(f=>{const pts=f.map(n=>P[n]);let n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0]));if(dot(n,sub(avg(pts),cen))<0)n=mul(n,-1);n=mul(n,1/Math.hypot(...n));return{n,d:dot(n,pts[0]),pts}});
+  const E={};F.forEach((f,i)=>f.forEach((a,j)=>{const b=f[(j+1)%f.length],k=[a,b].sort().join('|');(E[k]=E[k]||{a:P[a],b:P[b],f:[]}).f.push(i)}));
+  return{fp,edges:Object.values(E),cen,names,P};
+}
+const cubeP=(w=2,d=2,h=2)=>({A:[0,0,0],B:[w,0,0],C:[w,d,0],D:[0,d,0],A1:[0,0,h],B1:[w,0,h],C1:[w,d,h],D1:[0,d,h]});
+const cubeF=[['A','B','C','D'],['A1','B1','C1','D1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','D','D1','C1'],['D','A','A1','D1']];
+const T=p=>rotX(p,0,0,0.28);
+const sq=(cx,cy,w,h,z=0)=>[[cx-w,cy-h,z],[cx+w,cy-h,z],[cx+w,cy+h,z],[cx-w,cy+h,z]];
+const solidScene=(P,F,c,r)=>()=>({solid:solid(P,F),c,r});
+
+const M0='Модуль 0. Учимся видеть фигуры',M1='Модуль 1. Аксиомы и следствия';
+const INTRO={[M0]:'Планиметрия это геометрия на листе бумаги. Всё плоское. Стереометрия это геометрия в комнате. У фигур есть длина, ширина и высота. Здесь мы учимся видеть объёмные фигуры и понимать их рисунки.',
+[M1]:'<b>Аксиома</b> это правило, которое мы принимаем без доказательства. Оно очевидно, как правила игры. Из аксиом выводят всё остальное. <b>Следствие</b> это вывод, который сразу получается из аксиом. Каждую аксиому здесь можно покрутить и рассмотреть.'};
+
+const S=[
+{id:'m0-cube',m:M0,name:'Куб',tog:1,build:solidScene(cubeP(),cubeF,[1,1,1],1.8),
+ h:'Куб ABCDA₁B₁C₁D₁',t:`<p>У куба <b>8 вершин</b>, <b>12 рёбер</b> и <b>6 граней</b>. Каждая грань это квадрат.</p><p>Нижняя грань <b>ABCD</b>. Верхняя грань <b>A₁B₁C₁D₁</b>. Вершина A₁ стоит прямо над A. B₁ стоит над B. Так со всеми.</p><p><b>Пунктир</b> это рёбра, которые спрятаны за кубом. Поверни куб, и спрятанными станут другие рёбра.</p><p>Посмотри на переднюю грань сбоку. На рисунке она похожа на параллелограмм. На самом деле это квадрат, все углы прямые. Рисунок только показывает, как мы видим куб.</p>`},
+{id:'m0-box',m:M0,name:'Параллелепипед',tog:1,build:solidScene(cubeP(3,1.6,1.8),cubeF,[1.5,.8,.9],2),
+ h:'Прямоугольный параллелепипед',t:`<p>Это обычная коробка, например из-под обуви. У неё тоже <b>8 вершин</b>, <b>12 рёбер</b> и <b>6 граней</b>.</p><p>Все грани прямоугольники. Куб это параллелепипед, у которого все рёбра равны.</p><p>Вершины подписываем так же, как у куба. Внизу ABCD, сверху A₁B₁C₁D₁.</p>`},
+{id:'m0-prism',m:M0,name:'Призма',tog:1,build:solidScene({A:[0,0,0],B:[2.4,0,0],C:[1,1.8,0],A1:[0,0,2.2],B1:[2.4,0,2.2],C1:[1,1.8,2.2]},[['A','B','C'],['A1','B1','C1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','A','A1','C1']],[1.1,.6,1.1],1.8),
+ h:'Треугольная призма ABCA₁B₁C₁',t:`<p>Внизу и вверху два одинаковых треугольника. Это <b>основания</b>.</p><p>По бокам прямоугольники. Это <b>боковые грани</b>.</p><p>Посчитай сам. Вершин 6, рёбер 9, граней 5. Похоже на шоколадку в треугольной коробке.</p>`},
+{id:'m0-pyr',m:M0,name:'Пирамида',tog:1,build:solidScene({A:[0,0,0],B:[2.4,0,0],C:[2.4,2.4,0],D:[0,2.4,0],S:[1.2,1.2,2.4]},[['A','B','C','D'],['A','B','S'],['B','C','S'],['C','D','S'],['D','A','S']],[1.2,1.2,1],1.9),
+ h:'Четырёхугольная пирамида SABCD',t:`<p>Внизу квадрат ABCD. Это <b>основание</b>.</p><p>Сверху одна точка S. Это <b>вершина пирамиды</b>. Из неё к углам основания идут <b>боковые рёбра</b> SA, SB, SC, SD.</p><p>Боковые грани это треугольники. Так выглядят египетские пирамиды.</p>`},
+{id:'m0-tetra',m:M0,name:'Тетраэдр',tog:1,build:solidScene({A:[0,0,0],B:[2.4,0,0],C:[1,2,0],D:[1.1,.8,2.2]},[['A','B','C'],['A','B','D'],['B','C','D'],['C','A','D']],[1.1,.8,.9],1.7),
+ h:'Тетраэдр DABC',t:`<p>Это треугольная пирамида. У неё <b>4 вершины</b>, <b>6 рёбер</b> и <b>4 грани</b>. Все грани треугольники.</p><p>Любую грань можно поставить вниз и назвать основанием. Покрути и проверь.</p>`},
+{id:'m0-net',m:M0,name:'Развёртка куба',slider:['Раскрываем',0],
+ build:s=>{const th=s.v*Math.PI/2,B=cubeP();const fr=p=>rotX(p,0,0,th),bk=p=>rotX(p,2,0,-th),lf=p=>rotY(p,0,0,-th),rt=p=>rotY(p,2,0,th),tp=p=>bk(rotX(p,2,2,-th));
+  const F=[[['A','B','C','D'],p=>p,'rgba(232,179,122,.75)'],[['A','B','B1','A1'],fr,'rgba(244,201,160,.85)'],[['D','C','C1','D1'],bk,'rgba(244,201,160,.85)'],[['A','D','D1','A1'],lf,'rgba(214,160,110,.8)'],[['B','C','C1','B1'],rt,'rgba(214,160,110,.8)'],[['A1','B1','C1','D1'],tp,'rgba(250,222,190,.9)']];
+  return{polys:F.map(([n,f,c])=>({p:n.map(k=>f(B[k])),fill:c,stroke:1})),c:[1,2,.5],r:3}},
+ h:'Развёртка куба',t:`<p>Разрежь коробку по рёбрам и разложи на столе. Получится <b>развёртка</b>: 6 квадратов.</p><p>Двигай ползунок. Грани раскрываются, как лепестки. Посмотри на куб сверху, когда он раскроется полностью.</p><p><b>Попробуй руками.</b> Нарисуй такой крестик из 6 квадратов на бумаге, вырежи и склей. Получится настоящий куб. На нём можно рисовать прямые маркером.</p>`},
+
+{id:'m1-a1',m:M1,name:'Аксиома 1',build:()=>{const A=T([-1.2,-.7,0]),B=T([1.3,-.9,0]),C=T([.2,1,0]);return{polys:[{p:sq(0,0,2.3,1.8).map(T),fill:BL,stroke:1}],segs:[[A,B,0],[B,C,0],[C,A,0]].map(([a,b])=>({a,b,thin:1})),dots:[[A,'A'],[B,'B'],[C,'C']],texts:[[T([-2,1.5,0]),'α']],c:[0,0,0],r:2.2}},
+ h:'Аксиома 1. Три точки',ax:'Через любые три точки, которые не лежат на одной прямой, проходит плоскость, и притом только одна.',t:`<p>Плоскость это бесконечный ровный лист. Стол, пол, стена. На рисунке мы показываем только её кусочек в виде параллелограмма. Плоскости называют греческими буквами: <b>α</b> (альфа), <b>β</b> (бета), <b>γ</b> (гамма).</p><p><b>Пример из жизни.</b> Табуретка на трёх ножках никогда не качается. Три ножки всегда точно встают на пол. У стула четыре ножки, и он может качаться. Четвёртая ножка может не попасть в плоскость первых трёх.</p><p><b>Зачем это нужно.</b> Чтобы задать плоскость, хватит трёх точек. Поэтому плоскость часто называют по трём точкам: плоскость <b>ABC</b>.</p>`},
+{id:'m1-a1-line',m:M1,name:'Три точки на прямой',anim:1,build:s=>{const P=[];[0,1,2].forEach(k=>{const f=s.t*.5+k*Math.PI/3;P.push({p:[[-2.4,-1.5],[2.4,-1.5],[2.4,1.5],[-2.4,1.5]].map(([x,r])=>[x,r*Math.cos(f),r*Math.sin(f)]),fill:[BL,OR,GR][k],stroke:1})});
+  return{polys:P,segs:[{a:[-3,0,0],b:[3,0,0],col:'hot',w:3}],dots:[[[-1.2,0,0],'A'],[[0,0,0],'B'],[[1.2,0,0],'C']],c:[0,0,0],r:2.4}},
+ h:'А если три точки на одной прямой?',t:`<p>Тогда плоскость <b>не одна</b>. Через прямую можно провести сколько угодно плоскостей. Они крутятся вокруг неё, как страницы книги вокруг корешка.</p><p>Поэтому в аксиоме 1 есть важные слова: точки <b>не лежат на одной прямой</b>. Без них аксиома не работает.</p>`},
+{id:'m1-a2',m:M1,name:'Аксиома 2',modes:['Лежит в плоскости','Пересекает','Не пересекает'],build:s=>{const pl={p:sq(0,0,2.3,1.8),fill:BL,stroke:1},tx=[[[-2,1.5,0],'α']];
+  if(s.mode==0){const A=[-1,-.6,0],B=[1,.5,0];return{polys:[pl],segs:[{a:lerp(A,B,-.9),b:lerp(A,B,1.9),col:'hot',w:3}],dots:[[A,'A'],[B,'B']],texts:tx,c:[0,0,0],r:2.2}}
+  if(s.mode==1){const O=[.2,0,0],d=[.35,.25,1];return{polys:[pl],segs:[{a:add(O,mul(d,-1.4)),b:add(O,mul(d,1.6)),col:'hot',w:3,pierce:1}],dots:[[O,'O']],texts:tx,c:[0,0,.1],r:2.2}}
+  return{polys:[pl],segs:[{a:[-2,-.8,1.1],b:[2,.9,1.1],col:'hot',w:3}],texts:tx,c:[0,0,.4],r:2.2}},
+ h:'Аксиома 2. Прямая и плоскость',ax:'Если две точки прямой лежат в плоскости, то вся прямая лежит в этой плоскости.',
+ tm:[`<p><b>Пример из жизни.</b> Приложи линейку к столу двумя точками. Она ляжет на стол целиком. Нигде не оторвётся и не провалится.</p><p><b>Зачем это нужно.</b> Хочешь проверить, лежит ли прямая в плоскости? Найди на прямой <b>две точки</b> в этой плоскости. Если нашёл, вся прямая лежит в плоскости.</p><p>Переключай кнопки внизу. Там все три случая, как прямая и плоскость могут располагаться.</p>`,
+ `<p>Прямая <b>протыкает</b> плоскость, как карандаш протыкает лист. У них <b>ровно одна общая точка</b> O.</p><p>Почему не две? По аксиоме 2 тогда вся прямая лежала бы в плоскости.</p><p>Часть прямой под плоскостью нарисована пунктиром. Она спрятана за листом. Поверни картинку снизу, и пунктиром станет верхняя часть.</p>`,
+ `<p>Прямая идёт над плоскостью и <b>никогда её не встретит</b>. Общих точек нет. Такая прямая <b>параллельна</b> плоскости.</p><p>Итого у прямой и плоскости всего три варианта. Лежит в ней, пересекает в одной точке или не пересекает совсем.</p>`]},
+{id:'m1-a3',m:M1,name:'Аксиома 3',slider:['Наклон стены',.55],build:s=>{const a=.25+s.v*2.6,b=[[-2.3,-1.7],[2.3,-1.7],[2.3,1.7],[-2.3,1.7]].map(([x,r])=>[x,r*Math.cos(a),r*Math.sin(a)]);
+  return{polys:[{p:sq(0,0,2.3,1.8),fill:BL,stroke:1},{p:b,fill:OR,stroke:1}],segs:[{a:[-2.9,0,0],b:[2.9,0,0],col:'hot',w:3.5}],dots:[[[.6,0,0],'M']],texts:[[[-2.1,1.5,0],'α'],[b[3],'β'],[[2.75,0,0],'a']],c:[0,0,0],r:2.3}},
+ h:'Аксиома 3. Две плоскости',ax:'Если две плоскости имеют общую точку, то они имеют общую прямую, на которой лежат все общие точки этих плоскостей.',t:`<p><b>Пример из жизни.</b> Пол и стена. Они встречаются не в одной точке, а по целой линии вдоль плинтуса. Раскрытая книга: две страницы встречаются по корешку.</p><p>Двигай ползунок. Стена β наклоняется как угодно, но плоскости всё равно пересекаются <b>по прямой a</b>. Две плоскости не могут коснуться только в одной точке.</p><p><b>Зачем это нужно.</b> Нужно найти, где пересекаются две плоскости? Найди <b>две общие точки</b> и проведи через них прямую. Это главный приём в задачах на сечения.</p>`},
+{id:'m1-t1',m:M1,name:'Следствие 1',anim:1,build:s=>{const M=[.5,1.1,.9],tg=Math.atan2(M[2],M[1]),ph=tg*Math.min(1,(s.t%5)/3),ok=ph>=tg-1e-3;
+  return{polys:[{p:[[-2.3,0],[2.3,0],[2.3,1.9],[-2.3,1.9]].map(([x,r])=>[x,r*Math.cos(ph),r*Math.sin(ph)]),fill:ok?GR:BL,stroke:1}],segs:[{a:[-2.9,0,0],b:[2.9,0,0],col:'hot',w:3.5}],dots:[[M,'M',ok?'#2e9b5f':null]],texts:[[[2.75,0,0],'a']],c:[0,.6,.4],r:2.2}},
+ h:'Следствие 1. Прямая и точка',ax:'Через прямую и точку, которая не лежит на этой прямой, проходит плоскость, и притом только одна.',t:`<p><b>Пример из жизни.</b> Дверь на петлях. Петли это прямая <b>a</b>. Дверь может крутиться вокруг петель. Но как только дверь дошла до замка (точка <b>M</b>), она встала на место. Положение одно.</p><p><b>Откуда это следует.</b> Возьми на прямой a две точки. Вместе с M получится три точки не на одной прямой. По аксиоме 1 через них проходит ровно одна плоскость. По аксиоме 2 прямая a лежит в ней целиком.</p>`},
+{id:'m1-t2',m:M1,name:'Следствие 2',build:()=>{const O=T([0,0,0]),a=T([1,.25,0]),b=T([.25,1,0]);return{polys:[{p:sq(0,0,2.3,1.8).map(T),fill:BL,stroke:1}],segs:[{a:mul(a,-2.4),b:mul(a,2.4),col:'hot',w:3},{a:mul(b,-1.8),b:mul(b,1.8),col:'#2f6fd6',w:3}],dots:[[O,'O']],texts:[[mul(a,2.6),'a'],[mul(b,2),'b']],c:[0,0,0],r:2.2}},
+ h:'Следствие 2. Две пересекающиеся прямые',ax:'Через две пересекающиеся прямые проходит плоскость, и притом только одна.',t:`<p>Прямые <b>a</b> и <b>b</b> пересекаются в точке <b>O</b>. Они как две палочки, сложенные крестиком. На них можно положить лист ровно одним способом.</p><p><b>Откуда это следует.</b> Возьми точку O, ещё одну точку на a и ещё одну на b. Это три точки не на одной прямой. Через них проходит одна плоскость (аксиома 1). Обе прямые имеют в ней по две точки, значит лежат в ней целиком (аксиома 2).</p>`},
+{id:'m1-ex',m:M1,name:'Пример на кубе',tog:1,modes:['Шаг 1','Шаг 2','Шаг 3','Шаг 4'],build:s=>{const P=cubeP(),sol=solid(P,cubeF),M=[0,0,1],X=[0,-2,0],o={solid:sol,c:[1,.4,.8],r:2.4,polys:[],segs:[{a:P.D1,b:M,col:'hot',w:3,vis:1}],dots:[[M,'M','#d23f3a']]};
+  if(s.mode>=1)o.polys.push({p:['A','D','D1','A1'].map(n=>P[n]),fill:OR});
+  if(s.mode>=2){o.polys.push({p:[[-1,-3,0],[3,-3,0],[3,2.6,0],[-1,2.6,0]],fill:BL,stroke:1});o.segs.push({a:[0,-3,0],b:[0,2.6,0],col:'#2f6fd6',w:2.5,vis:1})}
+  if(s.mode>=3){o.segs.push({a:M,b:X,col:'hot',w:3,vis:1,dash:1});o.dots.push([X,'X','#d23f3a'])}
+  return o},
+ h:'Где прямая D₁M протыкает пол?',t0:'<p>Куб ABCDA₁B₁C₁D₁. Точка <b>M</b> середина ребра AA₁. Найдём, где прямая <b>D₁M</b> пересекает плоскость нижней грани <b>ABC</b>. Нажимай шаги по очереди.</p>',
+ tm:[`<p><b>Шаг 1.</b> Проводим прямую D₁M. Она идёт по левой грани куба и уходит вниз.</p>`,`<p><b>Шаг 2.</b> Точки D₁ и M обе лежат в левой грани <b>ADD₁A₁</b>. По аксиоме 2 вся прямая D₁M лежит в плоскости этой грани.</p>`,`<p><b>Шаг 3.</b> Плоскость левой грани и плоскость пола ABC имеют общие точки A и D. По аксиоме 3 они пересекаются по прямой <b>AD</b>. Продлим её в обе стороны.</p>`,`<p><b>Шаг 4.</b> Прямая D₁M лежит в левой грани. Значит пол она может встретить только на линии, где левая грань встречает пол. Это прямая AD. Продлеваем D₁M до пересечения с AD. Получаем точку <b>X</b>.</p><p>Ответ: прямая D₁M пересекает плоскость ABC в точке X на продолжении AD за точку A. Так как M середина AA₁, то AX = AD.</p>`]}
+];
+
+const mods=[M0,M1];
+const tabs=document.getElementById('tabs'),chips=document.getElementById('chips'),ctl=document.getElementById('ctl'),txt=document.getElementById('txt'),intro=document.getElementById('intro');
+function go(id){
+  cur=S.find(s=>s.id===id)||S[0];
+  st={labels:true,hidden:true,t:0,mode:0,v:cur.slider?cur.slider[1]:0,play:true};
+  yaw=-0.55;pitch=0.38;zoom=1;
+  tabs.innerHTML=mods.map((m,i)=>`<button class="${m===cur.m?'on':''}" data-m="${i}">${m}</button>`).join('');
+  intro.innerHTML=INTRO[cur.m];
+  chips.innerHTML=S.filter(s=>s.m===cur.m).map(s=>`<button class="${s===cur?'on':''}" data-s="${s.id}">${s.name}</button>`).join('');
+  let c='';
+  if(cur.modes)c+=cur.modes.map((n,i)=>`<button data-mode="${i}" class="${i?'':'on'}">${n}</button>`).join('');
+  if(cur.slider)c+=`<label>${cur.slider[0]}<input type="range" id="sl" min="0" max="1" step="0.01" value="${st.v}"></label>`;
+  if(cur.tog)c+=`<button data-t="labels" class="on">Подписи</button><button data-t="hidden" class="on">Невидимые рёбра</button>`;
+  if(cur.anim)c+=`<button data-t="play" class="on">Движение</button>`;
+  c+=`<button data-z="1.15">+</button><button data-z="0.87">−</button><button data-r="1">Сбросить вид</button>`;
+  ctl.innerHTML=c;
+  const sl=document.getElementById('sl');if(sl)sl.oninput=e=>{st.v=+e.target.value};
+  text();
+  if(location.hash!=='#'+cur.id)history.replaceState(null,'','#'+cur.id);
+}
+function text(){txt.innerHTML=`<h2>${cur.h}</h2>${cur.ax?`<div class="ax">${cur.ax}</div>`:''}${cur.t0||''}${cur.tm?cur.tm[st.mode]:cur.t}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.m)go(S.find(s=>s.m===mods[+d.m]).id);
+  if(d.s)go(d.s);
+  if(d.mode){st.mode=+d.mode;ctl.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));text()}
+  if(d.t){st[d.t]=!st[d.t];b.classList.toggle('on',st[d.t])}
+  if(d.z)zoom=Math.max(.4,Math.min(3,zoom*+d.z));
+  if(d.r){yaw=-0.55;pitch=0.38;zoom=1}
+});
+let drag=null;
+fig.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]});
+fig.addEventListener('pointerup',()=>drag=null);fig.addEventListener('pointercancel',()=>drag=null);
+fig.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.08:.93)))},{passive:false});
+
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+function rot(p){const[x,y,z]=p,c=Math.cos(yaw),s=Math.sin(yaw),x1=x*c-y*s,y1=x*s+y*c,cp=Math.cos(pitch),sp=Math.sin(pitch);return[x1,y1*cp-z*sp,y1*sp+z*cp]}
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const ink=col('--ink'),card=col('--card'),hot=col('--hot');
+  const g=cur.build(st),k=Math.min(W,H)/(g.r*2.4)*zoom;
+  const pr=p=>{const q=rot(sub(p,g.c));return{x:W/2+k*q[0],y:H/2-k*q[2],z:q[1]}};
+  const sol=g.solid,front=sol?sol.fp.map(f=>rot(f.n)[1]<0):[];
+  const vis=p=>{let on=[];for(let i=0;i<sol.fp.length;i++){const s=dot(sol.fp[i].n,p)-sol.fp[i].d;if(s>1e-4)return true;if(s>-1e-4)on.push(i)}return on.some(i=>front[i])};
+  const line=(a,b,col,w,dashed,off=0)=>{const A=pr(a),B=pr(b);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dashed?[8,6]:[]);ctx.lineDashOffset=off;ctx.stroke();return Math.hypot(B.x-A.x,B.y-A.y)};
+  let polys=(g.polys||[]).slice();
+  if(sol)sol.fp.forEach(f=>polys.push({p:f.pts,fill:FACE}));
+  polys.map(o=>({...o,z:o.p.reduce((s,p)=>s+pr(p).z,0)/o.p.length})).sort((a,b)=>b.z-a.z).forEach(o=>{
+    ctx.beginPath();o.p.forEach((p,i)=>{const s=pr(p);i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y)});ctx.closePath();
+    ctx.fillStyle=o.fill;ctx.fill();if(o.stroke){ctx.strokeStyle=ink;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.stroke();ctx.globalAlpha=1}});
+  if(sol)sol.edges.forEach(e=>{const v=e.f.some(i=>front[i]);if(v||st.hidden){ctx.globalAlpha=v?1:.5;line(e.a,e.b,ink,v?2.4:1.6,!v);ctx.globalAlpha=1}});
+  (g.segs||[]).forEach(o=>{const col=o.col==='hot'?hot:(o.col||ink),w=o.w||1.4;
+    if(o.thin){ctx.globalAlpha=.45;line(o.a,o.b,ink,1.2,true);ctx.globalAlpha=1;return}
+    const n=(o.vis&&sol)||o.pierce?40:1;let off=0;
+    for(let i=0;i<n;i++){const a=lerp(o.a,o.b,i/n),b=lerp(o.a,o.b,(i+1)/n),m=lerp(a,b,.5);let v=true;
+      if(o.vis&&sol)v=vis(m);if(o.pierce)v=(m[2]>=0)===(pitch>=0);
+      ctx.globalAlpha=v?1:.6;off-=line(a,b,col,v?w:w*.7,!v||o.dash,off);ctx.globalAlpha=1}});
+  ctx.font='700 18px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  const C=sol?pr(sol.cen):null;
+  const label=(p,t,col,dx,dy)=>{const s=pr(p);let x=dx,y=dy;if(C){x=s.x-C.x;y=s.y-C.y;const l=Math.hypot(x,y)||1;x=x/l*18;y=y/l*18}
+    ctx.lineWidth=5;ctx.strokeStyle=card;ctx.strokeText(t,s.x+x,s.y+y);ctx.fillStyle=col||ink;ctx.fillText(t,s.x+x,s.y+y)};
+  if(sol&&st.labels!==false&&(cur.tog))sol.names.forEach(n=>label(sol.P[n],lab(n)));
+  (g.dots||[]).forEach(([p,t,col])=>{const s=pr(p);ctx.beginPath();ctx.arc(s.x,s.y,5.5,0,7);ctx.fillStyle=col||ink;ctx.fill();if(st.labels)label(p,t,col,13,-14)});
+  ctx.font='italic 400 28px "Times New Roman",serif';(g.texts||[]).forEach(([p,t])=>label(p,t,null,0,0));
+}
+let last=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(cur.anim&&st.play)st.t+=dt;draw();requestAnimationFrame(loop)}
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(!cur||id!==cur.id)go(id)});
+go(location.hash.slice(1));requestAnimationFrame(loop);
+}
+</script></body></html>
