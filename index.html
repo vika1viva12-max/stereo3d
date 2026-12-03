@@ -3,52 +3,51 @@
 <title>Стереометрия 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: тёплый и спокойный, для школьника, который боится стереометрии
-IDEA: кубик в руках у репетитора, который можно вертеть
+/* VOICE: тёплый и спокойный, для школьника
+IDEA: кубик в руках у репетитора
 PICTURE: большой холст с фигурой, её крутят пальцем
-COLOUR and TYPE: персик, тёмно-коричневый, оранжевый акцент; Comfortaa + Inter
-LAYOUT: вкладки модулей, чипы сцен, холст, кнопки, объяснение */
-:root{color-scheme:light dark;--bg:light-dark(#F7E6D6,#1d1611);--card:light-dark(#FFFDFB,#2a201a);--ink:light-dark(#3b2618,#f3e6da);--soft:light-dark(#86664e,#c9ab92);--acc:light-dark(#E8B37A,#c98f52);--tag:light-dark(#C08A5A,#d8a676);--line:light-dark(#ecd9c6,#4a3a2f);--hot:light-dark(#d23f3a,#ff7b72)}
+COLOUR and TYPE: почти белый фон, тёмно-коричневый текст, мягкий оранжевый акцент; Comfortaa + Inter
+LAYOUT: вкладки модулей, сцены, холст, кнопки, объяснение */
+:root{color-scheme:light dark;--bg:light-dark(#FFFCF9,#1d1611);--card:light-dark(#FFFFFF,#2a201a);--ink:light-dark(#3b2618,#f3e6da);--soft:light-dark(#8a6f5c,#c9ab92);--acc:light-dark(#E8B37A,#c98f52);--tag:light-dark(#C08A5A,#d8a676);--line:light-dark(#F1E6DB,#3f3229);--hot:light-dark(#d23f3a,#ff7b72)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 28px}
-.tag{font-weight:700;color:var(--tag);font-size:14px}
-h1{font:700 clamp(28px,5vw,44px)/1.1 Comfortaa,sans-serif;margin:8px 0 4px;text-wrap:balance}
-.sub{color:var(--soft);margin:0 0 14px}
+.wrap{max-width:1120px;margin:0 auto;padding:22px max(4vw,14px) 28px}
+h1{font:700 clamp(28px,5vw,44px)/1.1 Comfortaa,sans-serif;margin:4px 0 4px}
+.sub{color:var(--soft);margin:0 0 16px}
 .tabs,.chips,.ctl{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tabs button{font:700 16px Comfortaa,sans-serif}
+button{font:600 15px Inter,sans-serif;min-height:42px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tabs button{font:700 15px Comfortaa,sans-serif}
+.tabs .no::after{content:". "}
+.chips .n{display:none}
 button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .chips{margin:12px 0}
-.intro{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:12px;border-left:5px solid var(--acc)}
+.intro{color:var(--soft);margin:14px 0 0;max-width:820px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-.stage{background:var(--card);border-radius:20px;overflow:hidden}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .fig{position:relative;height:min(62vh,520px);min-height:340px;touch-action:none;cursor:grab}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
 .ctl{padding:10px 12px;border-top:1px solid var(--line);align-items:center}
 .ctl label{display:flex;align-items:center;gap:8px;font-weight:600;flex:1 1 220px}
-input[type=range]{flex:1;accent-color:var(--acc);height:44px}
-.txt{background:var(--card);border-radius:20px;padding:16px 18px}
-.txt h2{font:700 22px/1.2 Comfortaa,sans-serif;margin:0 0 10px}
-.ax{border:2px solid var(--acc);border-radius:14px;padding:10px 14px;font-weight:600;margin:0 0 12px}
+input[type=range]{flex:1;accent-color:var(--acc);height:42px}
+.txt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.txt h2{font:700 21px/1.25 Comfortaa,sans-serif;margin:0 0 10px}
+.ax{border:1.5px solid var(--acc);border-radius:8px;padding:10px 14px;font-weight:600;margin:0 0 12px}
 .txt p{margin:0 0 10px}
-.foot{margin-top:22px;color:var(--tag);font-size:14px;line-height:1.5}
+.foot{margin-top:26px;color:var(--tag);font-size:14px;line-height:1.5;text-align:center}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.fig{height:56vh}}
 </style></head><body>
 <div class="wrap">
-<div class="tag">@victorya_rep_ege</div>
 <h1>Стереометрия 3D</h1>
 <p class="sub">Выбери фигуру и покрути её пальцем или мышкой.</p>
 <div class="tabs" id="tabs"></div>
-<div class="intro" id="intro"></div>
+<p class="intro" id="intro"></p>
 <div class="chips" id="chips"></div>
 <div class="grid">
-<div class="stage"><div class="fig" id="fig"><canvas id="cv"></canvas><div class="hint">Тяни, чтобы повернуть · колёсико или ± для размера</div></div>
-<div class="ctl" id="ctl"></div></div>
-<div class="txt" id="txt"></div>
+<div class="stage"><div class="fig" id="fig"><canvas id="cv"></canvas><div class="hint">Тяни, чтобы повернуть</div></div><div class="ctl" id="ctl"></div></div>
+<article class="txt" id="txt"></article>
 </div>
 <div class="foot">Telegram <b>@victorya_rep_ege</b><br>Репетитор по математике Виктория Дмитриевна</div>
 </div>
@@ -61,7 +60,7 @@ const lerp=(a,b,t)=>add(a,mul(sub(b,a),t)),avg=ps=>mul(ps.reduce(add,[0,0,0]),1/
 const rotX=(p,cy,cz,f)=>{const y=p[1]-cy,z=p[2]-cz,c=Math.cos(f),s=Math.sin(f);return[p[0],cy+y*c-z*s,cz+y*s+z*c]};
 const rotY=(p,cx,cz,f)=>{const x=p[0]-cx,z=p[2]-cz,c=Math.cos(f),s=Math.sin(f);return[cx+x*c+z*s,p[1],cz-x*s+z*c]};
 const lab=n=>n.replace(/1$/,'₁');
-const BL='rgba(47,111,214,.20)',OR='rgba(232,150,60,.28)',GR='rgba(46,155,95,.22)',FACE='rgba(232,179,122,.10)';
+const BL='rgba(47,111,214,.18)',OR='rgba(232,150,60,.26)',GR='rgba(46,155,95,.2)',FACE='rgba(232,179,122,.10)';
 let yaw=-0.55,pitch=0.38,zoom=1,cur=null,st={};
 
 function solid(P,F){
@@ -76,10 +75,12 @@ const T=p=>rotX(p,0,0,0.28);
 const sq=(cx,cy,w,h,z=0)=>[[cx-w,cy-h,z],[cx+w,cy-h,z],[cx+w,cy+h,z],[cx-w,cy+h,z]];
 const solidScene=(P,F,c,r)=>()=>({solid:solid(P,F),c,r});
 
-const M0='Модуль 0. Учимся видеть фигуры',M1='Модуль 1. Аксиомы и следствия';
+const M0='Учимся видеть фигуры',M1='Аксиомы и следствия',M2='Две прямые в пространстве',M3='Параллельность прямой и плоскости';
 const INTRO={[M0]:'Планиметрия это геометрия на листе бумаги. Всё плоское. Стереометрия это геометрия в комнате. У фигур есть длина, ширина и высота. Здесь мы учимся видеть объёмные фигуры и понимать их рисунки.',
 [M1]:'<b>Аксиома</b> это правило, которое мы принимаем без доказательства. Оно очевидно, как правила игры. Из аксиом выводят всё остальное. <b>Следствие</b> это вывод, который сразу получается из аксиом. Каждую аксиому здесь можно покрутить и рассмотреть.'};
 
+INTRO[M2]='В пространстве у двух прямых есть три варианта. Они пересекаются, параллельны или <b>скрещиваются</b>. Третий случай новый, на листе бумаги его не было. Здесь учимся различать все три.';
+INTRO[M3]='Когда прямая параллельна плоскости? Когда две плоскости параллельны? Здесь признаки и свойства. Это главные инструменты для задач на сечения.';
 const S=[
 {id:'m0-cube',m:M0,name:'Куб',tog:1,build:solidScene(cubeP(),cubeF,[1,1,1],1.8),
  h:'Куб ABCDA₁B₁C₁D₁',t:`<p>У куба <b>8 вершин</b>, <b>12 рёбер</b> и <b>6 граней</b>. Каждая грань это квадрат.</p><p>Нижняя грань <b>ABCD</b>. Верхняя грань <b>A₁B₁C₁D₁</b>. Вершина A₁ стоит прямо над A. B₁ стоит над B. Так со всеми.</p><p><b>Пунктир</b> это рёбра, которые спрятаны за кубом. Поверни куб, и спрятанными станут другие рёбра.</p><p>Посмотри на переднюю грань сбоку. На рисунке она похожа на параллелограмм. На самом деле это квадрат, все углы прямые. Рисунок только показывает, как мы видим куб.</p>`},
@@ -124,18 +125,47 @@ const S=[
   if(s.mode>=3){o.segs.push({a:M,b:X,col:'hot',w:3,vis:1,dash:1});o.dots.push([X,'X','#d23f3a'])}
   return o},
  h:'Где прямая D₁M протыкает пол?',t0:'<p>Куб ABCDA₁B₁C₁D₁. Точка <b>M</b> середина ребра AA₁. Найдём, где прямая <b>D₁M</b> пересекает плоскость нижней грани <b>ABC</b>. Нажимай шаги по очереди.</p>',
- tm:[`<p><b>Шаг 1.</b> Проводим прямую D₁M. Она идёт по левой грани куба и уходит вниз.</p>`,`<p><b>Шаг 2.</b> Точки D₁ и M обе лежат в левой грани <b>ADD₁A₁</b>. По аксиоме 2 вся прямая D₁M лежит в плоскости этой грани.</p>`,`<p><b>Шаг 3.</b> Плоскость левой грани и плоскость пола ABC имеют общие точки A и D. По аксиоме 3 они пересекаются по прямой <b>AD</b>. Продлим её в обе стороны.</p>`,`<p><b>Шаг 4.</b> Прямая D₁M лежит в левой грани. Значит пол она может встретить только на линии, где левая грань встречает пол. Это прямая AD. Продлеваем D₁M до пересечения с AD. Получаем точку <b>X</b>.</p><p>Ответ: прямая D₁M пересекает плоскость ABC в точке X на продолжении AD за точку A. Так как M середина AA₁, то AX = AD.</p>`]}
+ tm:[`<p><b>Шаг 1.</b> Проводим прямую D₁M. Она идёт по левой грани куба и уходит вниз.</p>`,`<p><b>Шаг 2.</b> Точки D₁ и M обе лежат в левой грани <b>ADD₁A₁</b>. По аксиоме 2 вся прямая D₁M лежит в плоскости этой грани.</p>`,`<p><b>Шаг 3.</b> Плоскость левой грани и плоскость пола ABC имеют общие точки A и D. По аксиоме 3 они пересекаются по прямой <b>AD</b>. Продлим её в обе стороны.</p>`,`<p><b>Шаг 4.</b> Прямая D₁M лежит в левой грани. Значит пол она может встретить только на линии, где левая грань встречает пол. Это прямая AD. Продлеваем D₁M до пересечения с AD. Получаем точку <b>X</b>.</p><p>Ответ: прямая D₁M пересекает плоскость ABC в точке X на продолжении AD за точку A. Так как M середина AA₁, то AX = AD.</p>`]},
+{id:'m2-cases',m:M2,name:'Три случая на кубе',tog:1,modes:['Пересекаются','Параллельны','Скрещиваются','Ловушка'],build:s=>{const P=cubeP(),sol=solid(P,cubeF),pr=[['A','B','A','D'],['A','B','D1','C1'],['A','B','C','C1'],['A1','C1','B','D']][s.mode],o={solid:sol,c:[1,1,1],r:1.8,polys:[],segs:[{a:P[pr[0]],b:P[pr[1]],col:'hot',w:4,vis:1},{a:P[pr[2]],b:P[pr[3]],col:'#2f6fd6',w:4,vis:1}]};
+  if(s.mode==0)o.polys.push({p:['A','B','C','D'].map(n=>P[n]),fill:OR});if(s.mode==1)o.polys.push({p:['A','B','C1','D1'].map(n=>P[n]),fill:OR});return o},
+ h:'Как могут располагаться две прямые',tm:[`<p><b>AB и AD пересекаются</b> в точке A. У них одна общая точка. Они лежат в одной плоскости, в нижней грани.</p>`,`<p><b>AB и D₁C₁ параллельны.</b> Они лежат в одной плоскости ABC₁D₁ (она закрашена) и не пересекаются. Поверни куб: плоскость наклонная, но прямые лежат в ней обе.</p>`,`<p><b>AB и CC₁ скрещиваются.</b> Они не пересекаются и не параллельны. Через них нельзя провести одну плоскость. Покрути куб и убедись: как ни поворачивай, они не встретятся и идут в разные стороны.</p>`,`<p><b>A₁C₁ и BD.</b> С этой стороны на рисунке кажется, что они пересекаются. Покрути куб! A₁C₁ лежит наверху, BD внизу. Общих точек нет, и направления разные. Это <b>скрещивающиеся</b> прямые.</p><p>Рисунок может обманывать. Пересечение на картинке ещё не значит пересечение в пространстве.</p>`]},
+{id:'m2-bridge',m:M2,name:'Мост над дорогой',build:()=>({polys:[{p:sq(0,0,2.4,1.9),fill:'rgba(232,179,122,.14)',stroke:1}],segs:[{a:[-2.7,0,0],b:[2.7,0,0],col:'hot',w:4},{a:[0,-2.3,1.3],b:[0,2.3,1.3],col:'#2f6fd6',w:4},{a:[0,0,0],b:[0,0,1.3],thin:1}],texts:[[[2.9,0,0],'a'],[[0,2.5,1.3],'b']],c:[0,0,.5],r:2.4}),
+ h:'Скрещивающиеся прямые',ax:'Две прямые называются скрещивающимися, если они не лежат в одной плоскости.',t:`<p><b>Пример из жизни.</b> Дорога внизу (прямая a) и мост над ней (прямая b). Машины на них никогда не встретятся. Но и параллельно они не едут: одна едет вдоль, другая поперёк.</p><p>В планиметрии такого не было. На листе две прямые либо пересекаются, либо параллельны. В пространстве появился третий случай.</p>`},
+{id:'m2-sign',m:M2,name:'Признак скрещивающихся',build:()=>{const M=[.6,.8,0],d=[-.3,.2,1];return{polys:[{p:sq(0,0,2.3,1.8),fill:BL,stroke:1}],segs:[{a:[-2.6,-.6,0],b:[2.6,-.6,0],col:'hot',w:3.5},{a:add(M,mul(d,-1.2)),b:add(M,mul(d,1.5)),col:'#2f6fd6',w:3.5,pierce:1}],dots:[[M,'M']],texts:[[[-2,1.5,0],'α'],[[2.8,-.6,0],'a'],[add(M,mul(d,1.7)),'b']],c:[0,0,.2],r:2.3}},
+ h:'Признак скрещивающихся прямых',ax:'Если одна прямая лежит в плоскости, а другая пересекает эту плоскость в точке, которая не лежит на первой прямой, то эти прямые скрещиваются.',t:`<p>Прямая a лежит в плоскости α. Прямая b протыкает α в точке M, и M не лежит на a.</p><p><b>Почему они скрещиваются.</b> Пусть a и b лежат в одной плоскости. Эта плоскость содержит a и точку M, значит это плоскость α (следствие 1). Но тогда b лежала бы в α целиком, а она протыкает α. Противоречие.</p><p><b>Зачем это нужно.</b> Чтобы доказать, что прямые скрещиваются, найди плоскость, в которой лежит одна прямая, а другая её протыкает.</p>`},
+{id:'m2-trans',m:M2,name:'Две параллельные третьей',tog:1,build:()=>{const P={A:[0,0,0],B:[2.4,0,0],C:[1,1.8,0],A1:[0,0,2.2],B1:[2.4,0,2.2],C1:[1,1.8,2.2]},sol=solid(P,[['A','B','C'],['A1','B1','C1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','A','A1','C1']]);
+  return{solid:sol,c:[1.1,.6,1.1],r:1.8,segs:[{a:P.A,b:P.A1,col:'hot',w:4,vis:1},{a:P.B,b:P.B1,col:'#2f6fd6',w:4,vis:1},{a:P.C,b:P.C1,col:'#2e9b5f',w:4,vis:1}]}},
+ h:'Две прямые, параллельные третьей',ax:'Если две прямые параллельны третьей прямой, то они параллельны между собой.',t:`<p>Боковые рёбра призмы AA₁, BB₁ и CC₁. Они не лежат в одной плоскости, но все три параллельны.</p><p>AA₁ ∥ CC₁ и BB₁ ∥ CC₁. Значит AA₁ ∥ BB₁.</p><p><b>Зачем это нужно.</b> Если надо доказать параллельность двух прямых, а напрямую не получается, найди третью прямую, параллельную обеим.</p>`},
+{id:'m2-mid',m:M2,name:'Средние линии в тетраэдре',tog:1,build:()=>{const P={A:[0,0,0],B:[2.4,0,0],C:[1,2,0],D:[1.1,.8,2.2]},sol=solid(P,[['A','B','C'],['A','B','D'],['B','C','D'],['C','A','D']]),M=lerp(P.D,P.A,.5),N=lerp(P.D,P.C,.5),K=lerp(P.B,P.A,.5),L=lerp(P.B,P.C,.5);
+  return{solid:sol,c:[1.1,.8,.9],r:1.7,segs:[{a:M,b:N,col:'hot',w:3.5,vis:1},{a:K,b:L,col:'#2f6fd6',w:3.5,vis:1}],dots:[[M,'M'],[N,'N'],[K,'K'],[L,'L']]}},
+ h:'Средняя линия: главный инструмент',t:`<p>M и N середины рёбер DA и DC. В треугольнике ADC отрезок MN это <b>средняя линия</b>. Значит MN ∥ AC.</p><p>K и L середины BA и BC. В треугольнике ABC отрезок KL тоже средняя линия, KL ∥ AC.</p><p>MN и KL параллельны одной прямой AC. По теореме о трёх прямых <b>MN ∥ KL</b>. Покрути и проверь: они лежат в одной плоскости.</p><p>Видишь середины двух сторон треугольника? Сразу вспоминай среднюю линию.</p>`},
+{id:'m3-line',m:M3,name:'Прямая и её тень',build:()=>({polys:[{p:sq(0,0,2.3,1.8),fill:BL,stroke:1},{p:[[-2.3,.3,0],[2.3,.3,0],[2.3,.3,1.1],[-2.3,.3,1.1]],fill:OR}],segs:[{a:[-2.6,.3,1.1],b:[2.6,.3,1.1],col:'hot',w:4},{a:[-2.3,.3,0],b:[2.3,.3,0],col:'#2f6fd6',w:3.5}],texts:[[[-2,1.5,0],'α'],[[2.8,.3,1.1],'a'],[[2.5,.3,0],'b']],c:[0,0,.4],r:2.3}),
+ h:'Признак параллельности прямой и плоскости',ax:'Если прямая, не лежащая в плоскости, параллельна какой-нибудь прямой в этой плоскости, то она параллельна и самой плоскости.',t:`<p>Прямая a висит над плоскостью α. В плоскости есть прямая b, параллельная a. Это как палка над полом и её тень в полдень.</p><p>Тогда a <b>параллельна плоскости α</b>: она никогда её не встретит.</p><p><b>Зачем это нужно.</b> Чтобы доказать, что прямая параллельна плоскости, найди в плоскости параллельную ей прямую. Часто это средняя линия или противоположная сторона квадрата.</p>`},
+{id:'m3-prop',m:M3,name:'Плоскость через прямую',slider:['Наклон плоскости',.75],build:s=>{const t=-.95+1.9*s.v,c=Math.cos(t),sn=Math.sin(t),k1=-.5,k2=1/c+.35,pt=(x,k)=>[x,k*sn,1.1-k*c*1.1/1.1*1],y=1.1*Math.tan(t);
+  const P=[[-2.3,k1],[2.3,k1],[2.3,1.1/c+.3],[-2.3,1.1/c+.3]].map(([x,k])=>[x,k*sn,1.1-k*c]);
+  return{polys:[{p:sq(0,0,2.3,1.9),fill:BL,stroke:1},{p:P,fill:OR,stroke:1}],segs:[{a:[-2.6,0,1.1],b:[2.6,0,1.1],col:'hot',w:4},{a:[-2.3,y,0],b:[2.3,y,0],col:'#2f6fd6',w:3.5}],texts:[[[-2,1.6,0],'α'],[[2.8,0,1.1],'a'],[[2.55,y,0],'b'],[P[1],'β']],c:[0,0,.4],r:2.3}},
+ h:'Главное свойство: как плоскость режет плоскость',ax:'Если плоскость β проходит через прямую a, параллельную плоскости α, и пересекает α, то линия пересечения b параллельна a.',t:`<p>Двигай ползунок. Плоскость β вращается вокруг прямой a, как дверь на петлях. Она режет пол α по прямой b. И как ни поворачивай, <b>b всегда параллельна a</b>.</p><p><b>Зачем это нужно.</b> Это главный инструмент в сечениях. Если секущая плоскость проходит через прямую, параллельную грани, то в этой грани след сечения тоже пойдёт параллельно этой прямой.</p>`},
+{id:'m3-planes',m:M3,name:'Признак параллельных плоскостей',build:()=>{const O=[0,0,1.4],da=[1,.3,0],db=[.25,1,0];
+  return{polys:[{p:sq(0,0,2.3,1.8),fill:BL,stroke:1},{p:sq(0,0,2,1.5,1.4),fill:GR,stroke:1}],segs:[{a:add(O,mul(da,-1.8)),b:add(O,mul(da,1.8)),col:'hot',w:3.5},{a:add(O,mul(db,-1.3)),b:add(O,mul(db,1.3)),col:'#2f6fd6',w:3.5},{a:mul(da,-1.8),b:mul(da,1.8),col:'hot',w:2,dash:1},{a:mul(db,-1.3),b:mul(db,1.3),col:'#2f6fd6',w:2,dash:1}],texts:[[[-2,1.5,0],'α'],[[-1.8,1.3,1.4],'β']],c:[0,0,.7],r:2.3}},
+ h:'Признак параллельности плоскостей',ax:'Если две пересекающиеся прямые одной плоскости соответственно параллельны двум прямым другой плоскости, то эти плоскости параллельны.',t:`<p>В плоскости β две пересекающиеся прямые (сплошные). В плоскости α им параллельны две прямые (пунктир). Значит <b>β ∥ α</b>.</p><p><b>Пример из жизни.</b> Полки в шкафу. Каждая полка параллельна полу, потому что её края параллельны краям пола.</p><p>Важно: прямых <b>две</b> и они <b>пересекаются</b>. Одной прямой мало: через одну прямую можно провести наклонную плоскость.</p>`},
+{id:'m3-cut',m:M3,name:'Третья плоскость режет две',slider:['Наклон',.5],build:s=>{const t=.45+.9*s.v,c=Math.cos(t),sn=Math.sin(t),k=.7/sn,P=[[-2.2,-k-.3],[2.2,-k-.3],[2.2,k+.3],[-2.2,k+.3]].map(([x,q])=>[x,q*c,.7+q*sn]),y=.7*c/sn;
+  return{polys:[{p:sq(0,0,2.3,1.8),fill:BL,stroke:1},{p:sq(0,0,2.3,1.8,1.4),fill:GR,stroke:1},{p:P,fill:OR,stroke:1}],segs:[{a:[-2.5,-y,0],b:[2.5,-y,0],col:'hot',w:3.5},{a:[-2.5,y,1.4],b:[2.5,y,1.4],col:'hot',w:3.5}],texts:[[[-2,1.5,0],'α'],[[-2,1.5,1.4],'β'],[P[3],'γ'],[[2.75,-y,0],'a'],[[2.75,y,1.4],'b']],c:[0,0,.7],r:2.4}},
+ h:'Свойство параллельных плоскостей',ax:'Если две параллельные плоскости пересечены третьей, то линии их пересечения параллельны.',t:`<p>α ∥ β. Плоскость γ режет их по прямым a и b. Двигай ползунок: как ни наклоняй γ, <b>a ∥ b</b>.</p><p><b>Пример из жизни.</b> Разрежь торт с двумя ровными коржами наклонным ножом. Следы на верхнем и нижнем корже будут параллельны.</p><p><b>Зачем это нужно.</b> В сечениях куба и призмы: на противоположных гранях следы сечения всегда параллельны.</p>`},
+{id:'m3-equal',m:M3,name:'Равные отрезки',build:()=>{const d=[.5,.3,1.5],A=[-1.1,-.6,0],C=[.9,.1,0],B=add(A,d),D=add(C,d);
+  return{polys:[{p:sq(0,0,2.3,1.8),fill:BL,stroke:1},{p:sq(0,0,2.3,1.8,1.5),fill:GR,stroke:1},{p:[A,C,D,B],fill:OR}],segs:[{a:A,b:B,col:'hot',w:3.5},{a:C,b:D,col:'hot',w:3.5},{a:A,b:C,thin:1},{a:B,b:D,thin:1}],dots:[[A,'A'],[B,'B'],[C,'C'],[D,'D']],texts:[[[-2,1.5,0],'α'],[[-2,1.5,1.5],'β']],c:[0,0,.75],r:2.3}},
+ h:'Отрезки между параллельными плоскостями',ax:'Отрезки параллельных прямых, заключённые между параллельными плоскостями, равны.',t:`<p>AB ∥ CD, и концы лежат в плоскостях α ∥ β. Тогда <b>AB = CD</b>.</p><p><b>Почему.</b> Через AB и CD проходит плоскость (они параллельны). Она режет α и β по параллельным прямым AC и BD. Получился параллелограмм ABDC, а у него противоположные стороны равны.</p><p><b>Пример из жизни.</b> Одинаковые наклонные ножки табуретки между полом и сиденьем.</p>`}
+
 ];
 
-const mods=[M0,M1];
+const mods=[M0,M1,M2,M3];
 const tabs=document.getElementById('tabs'),chips=document.getElementById('chips'),ctl=document.getElementById('ctl'),txt=document.getElementById('txt'),intro=document.getElementById('intro');
 function go(id){
   cur=S.find(s=>s.id===id)||S[0];
   st={labels:true,hidden:true,t:0,mode:0,v:cur.slider?cur.slider[1]:0,play:true};
   yaw=-0.55;pitch=0.38;zoom=1;
-  tabs.innerHTML=mods.map((m,i)=>`<button class="${m===cur.m?'on':''}" data-m="${i}">${m}</button>`).join('');
+  tabs.innerHTML=mods.map((m,i)=>`<button class="${m===cur.m?'on':''}" data-m="${i}"><span class="no">0${i}</span><span>${m}</span></button>`).join('');
   intro.innerHTML=INTRO[cur.m];
-  chips.innerHTML=S.filter(s=>s.m===cur.m).map(s=>`<button class="${s===cur?'on':''}" data-s="${s.id}">${s.name}</button>`).join('');
+  chips.innerHTML=S.filter(s=>s.m===cur.m).map((s,i)=>`<button class="${s===cur?'on':''}" data-s="${s.id}"><span class="n">${i+1}</span>${s.name}</button>`).join('');
   let c='';
   if(cur.modes)c+=cur.modes.map((n,i)=>`<button data-mode="${i}" class="${i?'':'on'}">${n}</button>`).join('');
   if(cur.slider)c+=`<label>${cur.slider[0]}<input type="range" id="sl" min="0" max="1" step="0.01" value="${st.v}"></label>`;
@@ -169,7 +199,7 @@ function draw(){
   const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const ink=col('--ink'),card=col('--card'),hot=col('--hot');
+  const ink=col('--ink'),card=col('--bg'),hot=col('--hot');
   const g=cur.build(st),k=Math.min(W,H)/(g.r*2.4)*zoom;
   const pr=p=>{const q=rot(sub(p,g.c));return{x:W/2+k*q[0],y:H/2-k*q[2],z:q[1]}};
   const sol=g.solid,front=sol?sol.fp.map(f=>rot(f.n)[1]<0):[];
@@ -180,19 +210,19 @@ function draw(){
   polys.map(o=>({...o,z:o.p.reduce((s,p)=>s+pr(p).z,0)/o.p.length})).sort((a,b)=>b.z-a.z).forEach(o=>{
     ctx.beginPath();o.p.forEach((p,i)=>{const s=pr(p);i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y)});ctx.closePath();
     ctx.fillStyle=o.fill;ctx.fill();if(o.stroke){ctx.strokeStyle=ink;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.stroke();ctx.globalAlpha=1}});
-  if(sol)sol.edges.forEach(e=>{const v=e.f.some(i=>front[i]);if(v||st.hidden){ctx.globalAlpha=v?1:.5;line(e.a,e.b,ink,v?2.4:1.6,!v);ctx.globalAlpha=1}});
+  if(sol)sol.edges.forEach(e=>{const v=e.f.some(i=>front[i]);if(v||st.hidden){ctx.globalAlpha=v?1:.5;line(e.a,e.b,ink,v?2.2:1.5,!v);ctx.globalAlpha=1}});
   (g.segs||[]).forEach(o=>{const col=o.col==='hot'?hot:(o.col||ink),w=o.w||1.4;
     if(o.thin){ctx.globalAlpha=.45;line(o.a,o.b,ink,1.2,true);ctx.globalAlpha=1;return}
     const n=(o.vis&&sol)||o.pierce?40:1;let off=0;
     for(let i=0;i<n;i++){const a=lerp(o.a,o.b,i/n),b=lerp(o.a,o.b,(i+1)/n),m=lerp(a,b,.5);let v=true;
       if(o.vis&&sol)v=vis(m);if(o.pierce)v=(m[2]>=0)===(pitch>=0);
       ctx.globalAlpha=v?1:.6;off-=line(a,b,col,v?w:w*.7,!v||o.dash,off);ctx.globalAlpha=1}});
-  ctx.font='700 18px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.font='600 17px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   const C=sol?pr(sol.cen):null;
   const label=(p,t,col,dx,dy)=>{const s=pr(p);let x=dx,y=dy;if(C){x=s.x-C.x;y=s.y-C.y;const l=Math.hypot(x,y)||1;x=x/l*18;y=y/l*18}
     ctx.lineWidth=5;ctx.strokeStyle=card;ctx.strokeText(t,s.x+x,s.y+y);ctx.fillStyle=col||ink;ctx.fillText(t,s.x+x,s.y+y)};
   if(sol&&st.labels!==false&&(cur.tog))sol.names.forEach(n=>label(sol.P[n],lab(n)));
-  (g.dots||[]).forEach(([p,t,col])=>{const s=pr(p);ctx.beginPath();ctx.arc(s.x,s.y,5.5,0,7);ctx.fillStyle=col||ink;ctx.fill();if(st.labels)label(p,t,col,13,-14)});
+  (g.dots||[]).forEach(([p,t,col])=>{const s=pr(p);ctx.beginPath();ctx.arc(s.x,s.y,4.5,0,7);ctx.fillStyle=col||ink;ctx.fill();if(st.labels)label(p,t,col,13,-14)});
   ctx.font='italic 400 28px "Times New Roman",serif';(g.texts||[]).forEach(([p,t])=>label(p,t,null,0,0));
 }
 let last=0;
